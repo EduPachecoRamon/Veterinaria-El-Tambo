@@ -7,6 +7,7 @@ export const api={
    {id:'p1',nombre:'Producto ejemplo A',categoria:null,descripcion:null,precio:null,imagenUrl:null,disponible:false},
    {id:'p2',nombre:'Producto ejemplo B',categoria:'Alimentos',descripcion:'Ficha de prueba',precio:23.5,imagenUrl:null,disponible:true}
   ],total:2,lastPage:1}),
+  adminAcceso:async()=>{if(location.hash.includes('denegado'))throw Object.assign(new Error('No autorizado'),{status:403});return {rol:'administrador',autorizado:true};},
   adminResumen:async()=>({productos:2,productosPublicados:2,veterinarios:1,citasTotales:2,citasHoy:1,proximosSieteDias:1,porEstado:{confirmada:1,cancelada:1}}),
   adminDiagnostico:async()=>({disponible:true,verificadoEn:'2026-11-24T15:00:00Z',conexion:{estado:'correcta',latenciaMs:15.5},resumenIndices:{presentes:5,esperados:5},indices:[{nombre:'citas',indices:[{nombre:'owner_fecha_id_asc',presente:true}]}]}),
   adminProductos:async()=>({data:[{id:'p1',nombre:'Producto ejemplo',categoria:'Alimentos',descripcion:'Información de demostración',precio:null,disponible:true,activo:true,imagenUrl:null}]}),
@@ -26,7 +27,7 @@ const tamanos=[
  {nombre:'compacto',width:870,height:310}
 ];
 
-for(const screen of ['productos','administracion','agenda']){
+for(const screen of ['productos','administracion','agenda','adminboard-invitado','adminboard-cliente','adminboard-admin','adminboard-denegado']){
  for(const tamano of tamanos){
   const page=await browser.newPage({viewport:{width:tamano.width,height:tamano.height}});
   const errors=[];
@@ -55,6 +56,17 @@ for(const screen of ['productos','administracion','agenda']){
      await page.getByRole('button',{name:tab,exact:true}).click();
     }
     interaction='cinco pestañas del personal';
+   }else if(screen.startsWith('adminboard-')){
+    if(screen==='adminboard-admin'){
+      await page.getByRole('heading',{name:'Centro de operaciones'}).waitFor();
+      await page.evaluate(()=>window.dispatchEvent(new Event('vet-admin-denied')));
+      await page.getByRole('heading',{name:'Acceso no autorizado'}).waitFor();
+      if(await page.getByRole('heading',{name:'Centro de operaciones'}).count())throw new Error('Panel visible después de revocación');
+    }else{
+      await (screen==='adminboard-invitado'?page.getByRole('button',{name:'Iniciar sesión del personal'}):page.getByRole('heading',{name:'Acceso no autorizado'})).waitFor();
+      if(await page.getByRole('heading',{name:'Centro de operaciones'}).count())throw new Error('Panel visible sin autorización');
+    }
+    interaction='control de acceso AdminBoard';
    }else{
     await page.getByRole('button',{name:'Semana siguiente'}).click();
     interaction='navegación semanal';
