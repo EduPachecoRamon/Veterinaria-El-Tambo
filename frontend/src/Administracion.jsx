@@ -1,4 +1,4 @@
-import React, {useCallback,useEffect,useState} from 'react';
+import React, {useCallback,useEffect,useRef,useState} from 'react';
 import {Activity,BarChart3,CalendarDays,Camera,CheckCircle2,ClipboardList,Clock3,Image as ImageIcon,Package,RefreshCcw,Save,ShieldAlert,Stethoscope,Users} from 'lucide-react';
 import {api} from './api.js';
 import {DIAS,leerIntervalos} from './domain/horarios.js';
@@ -32,6 +32,10 @@ export default function Administracion({rol}){
   const [fecha,setFecha]=useState(fechaLocal);
   const [producto,setProducto]=useState(productoVacio);
   const [productoFoto,setProductoFoto]=useState(null);
+  const productoFotoInput=useRef(null);
+  const agendaPeticion=useRef(0);
+  const [cargandoAgenda,setCargandoAgenda]=useState(false);
+  const [errorAgenda,setErrorAgenda]=useState('');
   const [productoId,setProductoId]=useState(null);
   const [veterinario,setVeterinario]=useState(veterinarioVacio);
   const [veterinarioId,setVeterinarioId]=useState(null);
@@ -66,15 +70,18 @@ export default function Administracion({rol}){
   },[rol]);
 
   const cargarAgenda=useCallback(async(diaFecha)=>{
-    if(rol!=='administrador')return;
+    if(rol!=='administrador'||!diaFecha)return;
+    const peticion=++agendaPeticion.current;
+    setCargandoAgenda(true);setErrorAgenda('');setAgenda([]);
     try{
       const respuesta=await api.adminAgenda(diaFecha);
-      setAgenda(Array.isArray(respuesta?.data)?respuesta.data.filter(Boolean):[]);
-    }catch(e){setError(e.message);setAgenda([]);}
+      if(peticion===agendaPeticion.current)setAgenda(Array.isArray(respuesta?.data)?respuesta.data.filter(Boolean):[]);
+    }catch(e){if(peticion===agendaPeticion.current)setErrorAgenda(e.message||'No se pudo consultar la agenda.');}
+    finally{if(peticion===agendaPeticion.current)setCargandoAgenda(false);}
   },[rol]);
 
   useEffect(()=>{cargar();},[cargar]);
-  useEffect(()=>{cargarAgenda(fecha);},[fecha,cargarAgenda]);
+  useEffect(()=>{cargarAgenda(fecha);return()=>{agendaPeticion.current++;};},[fecha,cargarAgenda]);
   const cargarDiagnostico=useCallback(async()=>{
     if(rol!=='administrador')return;
     setConsultandoDiagnostico(true);
@@ -111,10 +118,15 @@ export default function Administracion({rol}){
     try{
       const res=await (productoId?api.adminEditarProducto(productoId,datos):api.adminCrearProducto(datos));
       const id=productoId||res?.data?.id;
-      if(productoFoto&&id)await api.adminSubirFotoProducto(id,productoFoto);
+      let avisoFoto='';
+      if(productoFoto){
+        if(id){try{await api.adminSubirFotoProducto(id,productoFoto);}catch(err){avisoFoto=' La fotografía no se pudo guardar: '+(err.message||'inténtalo desde Editar.');}}
+        else avisoFoto=' No se pudo identificar el producto para adjuntar la fotografía. Puedes hacerlo desde Editar.';
+      }
       setProducto({...productoVacio});setProductoId(null);setProductoFoto(null);
+      if(productoFotoInput.current)productoFotoInput.current.value='';
       await cargar();
-      setMensaje('Producto y fotografía guardados correctamente.');
+      setMensaje('Producto guardado correctamente.'+avisoFoto);
     }catch(err){setError(err.message||'No se pudo guardar el producto.');}
     finally{setOcupado(false);}
   }
@@ -153,7 +165,9 @@ export default function Administracion({rol}){
     <div className="alert alert-warning"><ShieldAlert size={20}/> Acceso restringido al personal autorizado.</div>
   </main>;
 
-  const estados=resumen?.porEstado||{};
+  const estados={...(resumen?.porEstado||{})};
+  const otros=Math.max(0,numero(resumen?.citasTotales)-Object.values(estados).reduce((s,n)=>s+numero(n),0));
+  if(otros)estados['sin clasificar']=otros;
   const maxEstados=Math.max(1,...Object.values(estados).map(numero));
   const tabs=[['resumen','Resumen'],['agenda','Agenda diaria'],['productos','Catálogo'],['veterinarios','Profesionales'],['diagnostico','Rendimiento']];
 
@@ -196,7 +210,7 @@ export default function Administracion({rol}){
         <div className="col-lg-5"><section className="panel staff-panel h-100">
           <h2 className="h5 mb-3">Acciones frecuentes</h2>
           <div className="staff-shortcuts">
-            <button type="button" onClick={()=>setSeccion('agenda')}><CalendarDays size={18}/> Consultar agenda de hoy</button>
+            <button type="button" onClick={()=>{setFecha(fechaLocal());setSeccion('agenda');}}><CalendarDays size={18}/> Consultar agenda de hoy</button>
             <button type="button" onClick={()=>setSeccion('productos')}><Package size={18}/> Gestionar catálogo</button>
             <button type="button" onClick={()=>setSeccion('veterinarios')}><Users size={18}/> Organizar profesionales</button>
             <button type="button" onClick={()=>setSeccion('diagnostico')}><Activity size={18}/> Revisar rendimiento</button>
@@ -208,14 +222,14 @@ export default function Administracion({rol}){
     {seccion==='agenda'&&<section className="panel staff-panel">
       <div className="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
         <div><h2 className="h5 mb-1">Agenda de atención</h2><p className="text-muted mb-0 small">Reservas de todas las cuentas para la fecha elegida.</p></div>
-        <label>Fecha de consulta<input type="date" className="form-control" value={fecha} onChange={e=>setFecha(e.target.value)}/></label>
+        <label>Fecha de consulta<input type="date" className="form-control" value={fecha} onChange={e=>{if(e.target.value)setFecha(e.target.value);}}/></label>
       </div>
-      {agenda.length?<div className="staff-agenda-list">{agenda.map(c=><article className="staff-appointment" key={c.id}>
+      {cargandoAgenda?<p role="status" className="text-muted">Consultando reservas…</p>:errorAgenda?<div className="alert alert-warning" role="alert">{errorAgenda} <button type="button" className="btn btn-outline-vet btn-sm" onClick={()=>cargarAgenda(fecha)}>Reintentar</button></div>:agenda.length?<div className="staff-agenda-list">{agenda.map(c=><article className="staff-appointment" key={c.id}>
         <div className="staff-appointment-time"><Clock3 size={16}/>{c.fechaHora?new Intl.DateTimeFormat('es-PE',{timeStyle:'short',timeZone:'America/Lima'}).format(new Date(c.fechaHora)):'Por confirmar'}</div>
         <div className="staff-appointment-info">
           <strong>{c.mascota}</strong><span className="tag ms-2">{c.especie}</span>
           <p className="small mb-1 text-muted">{c.propietario} · {c.motivo}</p>
-          <span className="badge text-bg-secondary">{c.estado}</span>
+          <span className="badge text-bg-secondary">{c.estado||"Sin clasificar"}</span>
         </div>
         {c.tieneFoto&&<FotoPrivada citaId={c.id} admin/>}
       </article>)}</div>:<div className="staff-empty"><CalendarDays size={30}/><h3 className="h6 mt-2">Sin reservas en esta fecha</h3><p className="text-muted mb-0">Selecciona otra fecha o comprueba los horarios de atención.</p></div>}
@@ -231,7 +245,7 @@ export default function Administracion({rol}){
           <label>Descripción<textarea rows={3} className="form-control mt-1" required minLength={10} maxLength={500} value={producto.descripcion||''} onChange={e=>setProducto(p=>({...p,descripcion:e.target.value}))}/></label>
           <label>Precio referencial (S/)<input className="form-control mt-1" type="number" min="0" max="100000" step="0.01" value={producto.precio??''} onChange={e=>setProducto(p=>({...p,precio:e.target.value}))}/></label>
           <label><Camera size={17}/> Fotografía del producto
-            <input className="form-control mt-1" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setProductoFoto(e.target.files?.[0]||null)}/>
+            <input ref={productoFotoInput} className="form-control mt-1" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setProductoFoto(e.target.files?.[0]||null)}/>
             <small className="text-muted">Imagen autorizada en JPEG, PNG o WebP · máximo 3 MB.</small>
           </label>
           <label>URL HTTPS de fotografía externa (opcional)<input className="form-control mt-1" type="url" placeholder="https://..." value={producto.imagenUrl||''} onChange={e=>setProducto(p=>({...p,imagenUrl:e.target.value}))}/></label>
@@ -239,7 +253,7 @@ export default function Administracion({rol}){
           <label className="form-check"><input className="form-check-input" type="checkbox" checked={!!producto.activo} onChange={e=>setProducto(p=>({...p,activo:e.target.checked}))}/> Visible en catálogo</label>
           <div className="d-flex gap-2 flex-wrap">
             <button className="btn btn-vet" disabled={ocupado} type="submit"><Save size={16}/> Guardar producto</button>
-            <button className="btn btn-outline-secondary" type="button" onClick={()=>{setProducto({...productoVacio});setProductoId(null);setProductoFoto(null);}}>Limpiar</button>
+            <button className="btn btn-outline-secondary" type="button" onClick={()=>{setProducto({...productoVacio});setProductoId(null);setProductoFoto(null);if(productoFotoInput.current)productoFotoInput.current.value='';}}>Limpiar</button>
           </div>
         </form>
       </section></div>
@@ -249,7 +263,7 @@ export default function Administracion({rol}){
           <div className="staff-product-thumb">{p.imagenUrl?<img src={p.imagenUrl} alt="" onError={e=>{e.currentTarget.style.display='none';}}/>:<Package size={23}/>}</div>
           <div className="staff-product-detail"><strong>{p.nombre}</strong><small className="d-block text-muted">{p.categoria} · {p.precio==null?'Precio por confirmar':`S/ ${Number(p.precio).toFixed(2)}`}</small><span className={p.activo?'text-success small':'text-muted small'}>{p.activo?'Publicado':'Oculto'}</span></div>
           <div className="staff-product-actions">
-            <button type="button" className="btn btn-sm btn-outline-vet" disabled={ocupado} onClick={()=>{setProducto({...p,precio:p.precio??'',imagenUrl:p.imagenUrl||''});setProductoId(p.id);setProductoFoto(null);window.scrollTo({top:0,behavior:'smooth'});}}>Editar</button>
+            <button type="button" className="btn btn-sm btn-outline-vet" disabled={ocupado} onClick={()=>{setProducto({...p,precio:p.precio??'',imagenUrl:p.imagenUrl||''});setProductoId(p.id);setProductoFoto(null);if(productoFotoInput.current)productoFotoInput.current.value='';window.scrollTo({top:0,behavior:'smooth'});}}>Editar</button>
             {p.activo&&<button type="button" className="btn btn-sm btn-outline-danger" disabled={ocupado} onClick={()=>{if(confirm('¿Ocultar este producto del catálogo?'))ejecutar(()=>api.adminEliminarProducto(p.id),'Producto ocultado.');}}>Ocultar</button>}
           </div>
         </article>)}</div>:<p className="text-muted">Todavía no hay productos en el sistema.</p>}
