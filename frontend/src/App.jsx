@@ -1,6 +1,6 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,GoogleAuthProvider,signInWithPopup,sendPasswordResetEmail,sendEmailVerification,reload} from 'firebase/auth';
-import {CalendarDays,ChevronLeft,ChevronRight,ClipboardList,Clock3,HeartPulse,LogIn,LogOut,Menu,ShieldCheck,Stethoscope,Trash2,Pencil,RefreshCcw,ChartNoAxesColumn,CheckCircle2,UserRound,LayoutDashboard,ChevronDown,ImagePlus} from 'lucide-react';
+import {CalendarDays,ChevronLeft,ChevronRight,ClipboardList,Clock3,HeartPulse,LogIn,LogOut,Menu,ShieldCheck,Stethoscope,Trash2,Pencil,RefreshCcw,ChartNoAxesColumn,CheckCircle2,UserRound,LayoutDashboard,ChevronDown,ImagePlus,MapPin,Phone,PawPrint,ArrowUpRight,ArrowRight,Heart,Info} from 'lucide-react';
 import {auth} from './firebase.js';
 import {api} from './api.js';
 import {clasificarConexion,mensajeConexion} from './domain/conexion.js';
@@ -26,12 +26,12 @@ function Nav({page,setPage,user,rol}){
   const elegir=id=>{setPage(id);setOpen(false);setCuenta(false);};
   const links=[['inicio','Inicio'],['servicios','Servicios'],['productos','Productos'],['contacto','Contacto']];
   return <>
-    <div className="top-strip"><div className="container top-strip-inner"><span>Bienestar animal y atención digital</span><span>Portal académico de la Clínica Veterinaria El Tambo</span></div></div>
+    <div className="top-strip"><div className="container top-strip-inner"><span>Bienestar animal y atención digital</span><span><MapPin size={13}/> El Tambo · Huancayo, Perú</span></div></div>
     <nav className="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top nav-premium" aria-label="Navegación principal">
       <div className="container">
         <a className="navbar-brand d-flex align-items-center fw-bold" href="#inicio" onClick={()=>elegir('inicio')}>
           <img src={`${import.meta.env.BASE_URL}img/logocool.jpg`} className="rounded-circle me-2 brand-image" alt="Identidad visual de la clínica"/>
-          <span>Vet El Tambo</span>
+          <span className="brand-lockup"><span>Vet El Tambo</span><small>Cuidado veterinario</small></span>
         </a>
         <button className="navbar-toggler" type="button" onClick={()=>setOpen(v=>!v)} aria-controls="navVet" aria-expanded={open} aria-label={open?'Cerrar menú':'Abrir menú'}><Menu size={22}/></button>
         <div className={`collapse navbar-collapse ${open?'show':''}`} id="navVet">
@@ -60,23 +60,23 @@ function Nav({page,setPage,user,rol}){
   </>;
 }
 function Footer(){
-  return <footer className="py-4 text-white bg-footer mt-auto">
-    <div className="container footer-grid">
-      <div>
-        <strong className="footer-title">Veterinaria El Tambo · Prototipo universitario</strong>
-        <p className="mb-1 opacity-75 small">Proyecto académico no oficial. Las reservas, productos, precios y horarios son demostrativos o están sujetos a confirmación.</p>
-        <p className="small opacity-75 mb-0">React · Firebase · Laravel · Spring Boot · MongoDB Atlas</p>
+  return <footer className="py-4 text-white bg-footer mt-auto clinic-footer">
+    <div className="container clinic-footer-layout">
+      <div className="clinic-footer-brand">
+        <div className="d-flex align-items-center gap-3 mb-3"><img className="footer-logo rounded-circle" src={`${import.meta.env.BASE_URL}img/logocool.jpg`} alt=""/><div><strong>Vet El Tambo</strong><small>Cuidado veterinario</small></div></div>
+        <p>Un espacio digital para organizar el cuidado de tus mascotas y consultar información veterinaria.</p>
       </div>
-      <nav className="footer-links" aria-label="Enlaces del pie">
-        <a href="#servicios">Servicios</a><a href="#productos">Catálogo</a><a href="#citas">Citas</a><a href="#contacto">Contacto</a>
-      </nav>
+      <nav aria-label="Enlaces del pie"><h2>Explora el portal</h2><a href="#inicio">Inicio</a><a href="#servicios">Servicios</a><a href="#productos">Catálogo</a><a href="#citas">Mis citas</a><a href="#agenda">Horarios</a></nav>
+      <div><h2><MapPin size={17}/> Ubicación</h2><p>{clinica.direccion}</p><a href={clinica.maps} target="_blank" rel="noopener noreferrer">Cómo llegar <ArrowUpRight size={14}/></a><small>Referencia de directorios públicos.</small></div>
+      <div><h2><Phone size={17}/> Contacto</h2><a href={`tel:${clinica.telefono}`}>{clinica.telefonoVisible}</a><a href={clinica.facebook} target="_blank" rel="noopener noreferrer">Facebook <ArrowUpRight size={14}/></a><a href="#contacto">Información de atención</a><small>Confirma los datos con la clínica.</small></div>
     </div>
+    <div className="container clinic-footer-bottom"><span>© {new Date().getFullYear()} · Vet El Tambo</span><span className="clinic-footer-disclaimer">Portal universitario independiente, no oficial. Citas y productos de demostración.</span></div>
   </footer>;
 }
 function PasosReserva({setPage}){
   const pasos=[
     {numero:'01',titulo:'Explora nuestros servicios',texto:'Conoce las áreas de atención descritas en el portal.'},
-    {numero:'02',titulo:'Consulta horarios',texto:'Accede con una cuenta de prueba y elige un turno disponible.'},
+    {numero:'02',titulo:'Consulta horarios',texto:'Accede a tu cuenta y elige un turno disponible.'},
     {numero:'03',titulo:'Gestiona tus reservas',texto:'Revisa, edita o cancela desde tu historial personal.'}
   ];
   return <section className="steps-section py-5">
@@ -84,7 +84,7 @@ function PasosReserva({setPage}){
       <div className="text-center mb-4">
         <span className="section-kicker">UN PROCESO SENCILLO</span>
         <h2 className="section-heading">Tu agenda veterinaria, en tres pasos</h2>
-        <p className="text-muted">Funcionalidades demostrativas con cuentas y reservas ficticias.</p>
+        <p className="text-muted">Consulta, elige y organiza tus citas en un solo espacio.</p>
       </div>
       <div className="row g-4">
         {pasos.map(paso=><div className="col-md-4" key={paso.numero}>
@@ -99,8 +99,25 @@ function PasosReserva({setPage}){
     </div>
   </section>;
 }
-function Home({setPage}){return <><section className="hero"><div className="container py-5"><div className="row align-items-center gy-4"><div className="col-lg-7"><p className="eyebrow">PROYECTO ACADÉMICO · CUIDADO ANIMAL</p><h1>Salud y bienestar para tus mascotas</h1><p className="lead mt-3">Explora servicios, consulta productos para mascotas y prueba una agenda digital con acceso seguro desde cualquier dispositivo.</p><p className="small hero-disclaimer">Demostración universitaria independiente. No reemplaza la atención ni las reservas oficiales de la clínica.</p><div className="d-flex flex-wrap gap-2 mt-4"><a href="#citas" className="btn btn-light btn-lg fw-semibold" onClick={()=>setPage('citas')}>Solicitar una cita <ChevronRight size={18}/></a><a className="btn btn-outline-light btn-lg" href="#productos" onClick={()=>setPage('productos')}>Productos y accesorios</a></div></div><div className="col-lg-5"><img className="img-fluid hero-photo" src={`${import.meta.env.BASE_URL}img/perrolemaAD.jpg`} alt="Mascota atendida por la clínica"/></div></div></div></section><section className="container py-5"><div className="text-center mb-4"><span className="section-kicker">CUIDAMOS LO IMPORTANTE</span><h2 className="section-heading">Atención cercana y organizada</h2></div><div className="row g-4">{[[Stethoscope,'Atención médica','Servicios de salud animal en una sola plataforma.'],[CalendarDays,'Citas en línea','Registra y consulta tus citas desde tu cuenta.'],[ShieldCheck,'Datos personales','Acceso autenticado y separación de registros por usuario.']].map(([Icon,t,d])=><div className="col-md-4" key={t}><article className="feature"><div className="feature-icon"><Icon size={26}/></div><h3 className="h5 mt-3">{t}</h3><p className="text-muted mb-0">{d}</p></article></div>)}</div></section><section className="bg-soft py-5"><div className="container row align-items-center gy-4 mx-auto"><div className="col-md-6"><h2 className="section-heading">Servicios para cada etapa</h2><p>Consulta general, atención felina, prevención y estética veterinaria. Conoce las opciones del proyecto original.</p><a className="btn btn-vet" href="#servicios" onClick={()=>setPage('servicios')}>Ver los servicios</a></div><div className="col-md-6"><img className="img-fluid rounded-4 shadow-sm" src={`${import.meta.env.BASE_URL}img/gatolindoAD2.jpg`} alt="Gato saludable"/></div></div></section><PasosReserva setPage={setPage}/></>}
-function Services(){const [term,setTerm]=useState('');const visibles=servicios.filter(([n,d])=>(n+' '+d).toLowerCase().includes(term.toLowerCase()));return <main className="container py-5"><div className="text-center mb-4"><span className="section-kicker">SERVICIOS</span><h1 className="section-heading">Nuestros servicios médicos</h1><p className="text-muted">Áreas ilustrativas para la presentación universitaria. Los tratamientos, horarios y disponibilidad deben confirmarse con la clínica.</p></div><div className="search-area"><input className="form-control form-control-lg" aria-label="Buscar servicios" placeholder="Buscar consulta, vacunas, estética..." value={term} onChange={e=>setTerm(e.target.value)}/></div><div className="row g-4 mt-2">{visibles.map(([n,d,img])=><div key={n} className="col-md-6 col-lg-4"><article className="service-card h-100"><img src={`${import.meta.env.BASE_URL}img/${img}`} alt={n}/><div className="p-4"><h2 className="h5">{n}</h2><p className="text-muted">{d}</p><a className="btn btn-outline-vet btn-sm" href="#citas">Ver horarios disponibles</a></div></article></div>)}</div>{!visibles.length&&<p className="text-center py-5 text-muted">No encontramos servicios con esa búsqueda.</p>}</main>}
+function Home({setPage}){return <main className="clinic-home">
+  <section className="container clinic-home-wrap">
+    <div className="hero clinic-hero">
+      <div className="clinic-hero-copy"><p className="eyebrow"><PawPrint size={17}/> BIENESTAR ANIMAL · EL TAMBO</p><h1>Salud y bienestar para tus mascotas</h1><p className="lead mt-3">Organiza sus citas, explora servicios y encuentra información para cuidar de quienes te acompañan.</p><div className="d-flex flex-wrap gap-2 mt-4"><a href="#citas" className="btn btn-light btn-lg fw-semibold" onClick={()=>setPage('citas')}>Solicitar una cita <ChevronRight size={18}/></a><a className="btn btn-outline-light btn-lg" href="#productos" onClick={()=>setPage('productos')}>Productos y accesorios</a></div><p className="clinic-hero-note"><ShieldCheck size={16}/> Portal de demostración · Las reservas no son oficiales.</p></div>
+      <div className="clinic-hero-visual"><img className="hero-photo" src={`${import.meta.env.BASE_URL}img/perrolemaAD.jpg`} alt="Imagen ilustrativa de cuidado animal"/><div className="clinic-hero-stamp"><HeartPulse size={24}/><span><strong>Cuidado en cada etapa</strong><small>Prevención y bienestar</small></span></div></div>
+    </div>
+    <div className="clinic-quick-grid">
+      {[[CalendarDays,'Horarios disponibles','Consulta los turnos habilitados.','agenda'],[ClipboardList,'Mis citas','Organiza tu historial personal.','citas'],[ChartNoAxesColumn,'Mi actividad','Consulta el resumen de tus reservas.','estadisticas']].map(([Icon,t,d,id])=><a key={id} href={`#${id}`} className="clinic-quick-link"><span className="feature-icon"><Icon size={24}/></span><span><strong>{t}</strong><small>{d}</small></span><ArrowRight size={19} className="clinic-quick-arrow"/></a>)}
+    </div>
+  </section>
+  <section className="container clinic-section">
+    <div className="clinic-section-head"><div><span className="section-kicker">CUIDADO INTEGRAL</span><h2 className="section-heading">Servicios para cada etapa</h2><p className="text-muted mb-0">Explora las áreas de atención veterinaria.</p></div><a className="btn btn-outline-vet" href="#servicios">Ver todos los servicios <ArrowRight size={16}/></a></div>
+    <div className="row g-3">{servicios.slice(0,3).map(([n,d,img])=><div className="col-md-4" key={n}><article className="service-card clinic-service-card h-100"><img loading="lazy" src={`${import.meta.env.BASE_URL}img/${img}`} alt=""/><div className="p-4"><h3 className="h5">{n}</h3><p className="text-muted">{d}</p><a href="#servicios" className="clinic-text-link">Más información <ArrowRight size={15}/></a></div></article></div>)}</div>
+  </section>
+  <section className="container clinic-section"><div className="clinic-trust"><div className="clinic-trust-photo"><img loading="lazy" src={`${import.meta.env.BASE_URL}img/gatolindoAD2.jpg`} alt="Imagen ilustrativa de un gato"/></div><div className="clinic-trust-copy"><span className="section-kicker">CUIDAMOS LO IMPORTANTE</span><h2 className="section-heading">Atención cercana y organizada</h2><div className="clinic-benefits">{[[Stethoscope,'Información de servicios','Conoce las opciones de atención.'],[CalendarDays,'Agenda digital','Consulta y organiza tus reservas.'],[ShieldCheck,'Acceso protegido','Historial vinculado a tu cuenta.']].map(([Icon,t,d])=><div key={t}><Icon size={23}/><span><strong>{t}</strong><small>{d}</small></span></div>)}</div></div></div></section>
+  <PasosReserva setPage={setPage}/>
+  <section className="container clinic-section"><div className="clinic-contact-band"><div><span className="section-kicker">ESTAMOS CERCA</span><h2 className="section-heading">Conoce la ubicación de la clínica</h2><p className="mb-0">{clinica.direccion} · Datos de referencia.</p></div><a className="btn btn-vet" href="#contacto"><MapPin size={18}/> Ver contacto</a></div></section>
+</main>}
+function Services(){const [term,setTerm]=useState('');const visibles=servicios.filter(([n,d])=>(n+' '+d).toLowerCase().includes(term.toLowerCase()));return <main className="container py-5"><div className="text-center mb-4"><span className="section-kicker">SERVICIOS</span><h1 className="section-heading">Nuestros servicios médicos</h1><p className="text-muted">Conoce las áreas de cuidado animal. Confirma los tratamientos y su disponibilidad directamente con la clínica.</p></div><div className="search-area"><input className="form-control form-control-lg" aria-label="Buscar servicios" placeholder="Buscar consulta, vacunas, estética..." value={term} onChange={e=>setTerm(e.target.value)}/></div><div className="row g-4 mt-2">{visibles.map(([n,d,img])=><div key={n} className="col-md-6 col-lg-4"><article className="service-card h-100"><img src={`${import.meta.env.BASE_URL}img/${img}`} alt={n}/><div className="p-4"><h2 className="h5">{n}</h2><p className="text-muted">{d}</p><a className="btn btn-outline-vet btn-sm" href="#citas">Ver horarios disponibles</a></div></article></div>)}</div>{!visibles.length&&<p className="text-center py-5 text-muted">No encontramos servicios con esa búsqueda.</p>}</main>}
 function PreguntasFrecuentes(){
   const items=[
     ['¿Estas citas son oficiales?','No. Son reservas de demostración para una evaluación universitaria; no sustituyen un canal oficial de atención.'],
@@ -121,7 +138,7 @@ function PreguntasFrecuentes(){
     </div>
   </section>;
 }
-function Contact(){return <main className="container py-5"><div className="text-center mb-4"><span className="section-kicker">CONTACTO</span><h1 className="section-heading">Estamos para ayudarte</h1><p className="text-muted">Contacto publicado en directorios; confirmar directamente con la clínica antes de usarlo comercialmente.</p></div><div className="row g-4"><div className="col-md-7"><div className="panel h-100"><h2 className="h4">¿Necesitas atención?</h2><p>Consulta nuestros servicios, inicia sesión y registra una cita. El sistema conserva un historial personal en MongoDB mediante la API Laravel.</p><address className="mb-3">{clinica.direccion}</address><div className="d-flex gap-2 flex-wrap"><a className="btn btn-vet" href={`tel:${clinica.telefono}`}>Llamar {clinica.telefonoVisible}</a><a className="btn btn-outline-vet" href={clinica.facebook} target="_blank" rel="noopener noreferrer">Facebook</a><a className="btn btn-outline-secondary" href={clinica.maps} target="_blank" rel="noopener noreferrer">Cómo llegar</a></div><p className="small text-muted mt-3 mb-0">Datos provenientes de directorios públicos. Este portal es una demostración universitaria y no constituye el canal oficial de reservas ni ventas de la clínica.</p></div></div><div className="col-md-5"><img src={`${import.meta.env.BASE_URL}img/perroAD.jpg`} className="img-fluid rounded-4 shadow-sm" alt="Perro en atención veterinaria"/></div></div><PreguntasFrecuentes/></main>}
+function Contact(){return <main className="container py-5"><div className="text-center mb-4"><span className="section-kicker">CONTACTO</span><h1 className="section-heading">Estamos para ayudarte</h1><p className="text-muted">Contacto publicado en directorios; confirmar directamente con la clínica antes de usarlo comercialmente.</p></div><div className="row g-4"><div className="col-md-7"><div className="panel h-100"><h2 className="h4">¿Necesitas atención?</h2><p>Conoce las opciones de atención y encuentra los datos de contacto de la clínica. Puedes explorar la agenda digital desde tu cuenta.</p><address className="mb-3">{clinica.direccion}</address><div className="d-flex gap-2 flex-wrap"><a className="btn btn-vet" href={`tel:${clinica.telefono}`}>Llamar {clinica.telefonoVisible}</a><a className="btn btn-outline-vet" href={clinica.facebook} target="_blank" rel="noopener noreferrer">Facebook</a><a className="btn btn-outline-secondary" href={clinica.maps} target="_blank" rel="noopener noreferrer">Cómo llegar</a></div><p className="small text-muted mt-3 mb-0">Datos provenientes de directorios públicos. Este portal es una demostración universitaria y no constituye el canal oficial de reservas ni ventas de la clínica.</p></div></div><div className="col-md-5"><img src={`${import.meta.env.BASE_URL}img/perroAD.jpg`} className="img-fluid rounded-4 shadow-sm" alt="Perro en atención veterinaria"/></div></div><PreguntasFrecuentes/></main>}
 function AuthPanel({setError}){
   const [mail,setMail]=useState('');
   const [pass,setPass]=useState('');
@@ -177,7 +194,7 @@ function AuthPanel({setError}){
   }
   return <div className="panel mx-auto auth-panel">
     <h2 className="h4">Accede a tus citas</h2>
-    <p className="text-muted">Autenticación protegida con Firebase · Historial personal de reservas.</p>
+    <p className="text-muted">Accede de forma segura a tu historial personal de reservas.</p>
     {notice&&<p className="alert alert-info" role="status">{notice}</p>}
     <form onSubmit={e=>{e.preventDefault();submit(false)}}>
       <label className="form-label" htmlFor="email">Correo electrónico</label>
@@ -459,18 +476,19 @@ function CitasContenido({user}) {
             <a className="btn booking-hero-secondary" href="#estadisticas"><ChartNoAxesColumn size={18}/> Mi actividad</a>
           </div>
         </div>
+        <div className="booking-hero-pets" aria-hidden="true"><PawPrint size={100}/><HeartPulse size={48}/></div>
         <aside className="booking-hero-overview" aria-label="Resumen de reservas">
           <div className="booking-hero-overview-top"><span className="booking-overview-icon"><ClipboardList size={21}/></span><span>Mi agenda</span></div>
           <strong>{Number.isFinite(Number(total))?Number(total):0}</strong>
           <span className="booking-overview-label">Reservas en el filtro actual</span>
-          <div className="booking-overview-foot"><span className="booking-status-dot"/> Sesión protegida con Firebase</div>
+          <div className="booking-overview-foot"><span className="booking-status-dot"/> Sesión protegida</div>
         </aside>
       </section>
 
       {!user.emailVerified&&user.providerData?.some(p=>p.providerId==='password')&&<VerificarCorreo user={user}/>}
       <div className="row g-4">
         <div className="col-lg-5">
-          <div className="panel h-100 booking-panel">
+          <div className="panel booking-panel">
             <div className="booking-panel-heading"><span className="booking-panel-icon"><CalendarDays size={22}/></span><div><h2 className="h4 mb-1">{edit?'Editar tu reserva':'Solicitar una cita'}</h2><p className="small text-muted mb-0">Completa los datos de tu mascota y elige un horario disponible.</p></div></div>
             {!veterinarios.length&&!busy&&<p className="alert alert-info small" role="status">Aún no hay profesionales habilitados en la agenda. Un administrador debe registrar sus horarios antes de recibir reservas de prueba.</p>}
             <form onSubmit={save} className="d-grid gap-3">
@@ -549,7 +567,7 @@ function CitasContenido({user}) {
         </div>
 
         <div className="col-lg-7">
-          <div className="panel h-100 booking-panel">
+          <div className="panel booking-panel">
             <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
               <div className="booking-panel-heading compact"><span className="booking-panel-icon"><ClipboardList size={21}/></span><div><h2 className="h4 mb-0">Historial de reservas</h2><small className="text-muted">Consulta, modifica y revisa tus citas.</small></div></div>
               <select className="form-select form-select-sm w-auto"
@@ -571,7 +589,7 @@ function CitasContenido({user}) {
                   <p className="small text-muted mb-1">{c.propietario}</p>
                   <p className="mb-1">{formatearFecha(c.fechaHora)}</p>
                   <p className="small mb-1">{c.motivo}</p>
-                  <span className="badge text-bg-secondary">{c.estado}</span>
+                  <span className={`badge clinic-appointment-status status-${c.estado||"otro"}`}>{(c.estado||"Sin clasificar").replace("_"," ")}</span>
                   <div className="d-flex flex-wrap align-items-center gap-2 mt-2">
                     {c.tieneFoto?<FotoPrivada citaId={c.id}/>:<label className="btn btn-outline-vet btn-sm photo-attach-label"><ImagePlus size={15}/> Adjuntar foto
                       <input className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>fotoExistente(c.id,e.target.files?.[0])}/>
@@ -593,7 +611,7 @@ function CitasContenido({user}) {
             </article>)}
 
             {!list.length&&!busy&&
-              <p className="text-muted">No hay citas para este filtro.</p>}
+              <div className="clinic-empty"><CalendarDays size={32}/><h3 className="h6">No hay citas para este filtro.</h3><p className="text-muted">Consulta horarios o selecciona otro periodo.</p><a className="btn btn-outline-vet btn-sm" href="#agenda">Consultar horarios</a></div>}
 
             <div className="d-flex justify-content-between align-items-center mt-3">
               <span className="small text-muted">
@@ -671,6 +689,7 @@ function Stats({user}){
 export default function App(){
   const [page,setPage]=useState(location.hash.slice(1)||'inicio');
   const [user,setUser]=useState(undefined);
+  useEffect(()=>{window.scrollTo({top:0,behavior:"instant"});},[page]);
   const [rol,setRol]=useState(null);
   const [estadoConexion,setEstadoConexion]=useState('checking');
   const [intentos,setIntentos]=useState(0);
