@@ -24,7 +24,7 @@ export default function Agenda(){
   const [error,setError]=useState('');
   const [cargando,setCargando]=useState(false);
   const [reintentos,setReintentos]=useState(0);
-  const semana=useMemo(()=>Array.from({length:7},(_,i)=>sumarDias(fecha,i)),[fecha]);
+  const semana=useMemo(()=>fecha?Array.from({length:7},(_,i)=>sumarDias(fecha,i)):[],[fecha]);
   useEffect(()=>{
     let activo=true;
     api.veterinarios().then(r=>{
@@ -33,9 +33,9 @@ export default function Agenda(){
       setVeterinarios(items);setVetId(old=>old||items[0]?.id||'');
     }).catch(e=>{if(activo)setError(e.message);});
     return()=>{activo=false;};
-  },[]);
+  },[reintentos]);
   useEffect(()=>{
-    if(!vetId||!fecha)return;
+    if(!vetId||!fecha){setTurnos([]);setCargando(false);return;}
     let activo=true;
     setCargando(true);setError('');setTurnos([]);
     api.disponibilidad(vetId,fecha).then(r=>{if(activo)setTurnos(Array.isArray(r?.turnos)?r.turnos:[]);})
@@ -45,7 +45,8 @@ export default function Agenda(){
   },[fecha,vetId,reintentos]);
   const limite=sumarDias(hoy,30);
   function elegirTurno(hora){
-    sessionStorage.setItem('vet-agenda-seleccion',JSON.stringify({fecha,hora,veterinarioId:vetId}));
+    try{sessionStorage.setItem('vet-agenda-seleccion',JSON.stringify({fecha,hora,veterinarioId:vetId}));}
+    catch{setError('No se pudo guardar la selección. Puedes elegir el horario desde Mis citas.');return;}
     location.hash='#citas';
   }
   return <main className="container py-5">
@@ -65,8 +66,8 @@ export default function Agenda(){
         </label>
       </div>
       <div className="agenda-toolbar">
-        <button type="button" className="btn btn-outline-vet" aria-label="Semana anterior" disabled={fecha<=hoy} onClick={()=>setFecha(sumarDias(fecha,-7))}><ChevronLeft size={16}/></button>
-        <label>Fecha <input className="form-control" type="date" min={hoy} max={limite} value={fecha} onChange={e=>setFecha(e.target.value)}/></label>
+        <button type="button" className="btn btn-outline-vet" aria-label="Semana anterior" disabled={fecha<=hoy} onClick={()=>setFecha(sumarDias(fecha,-7)<hoy?hoy:sumarDias(fecha,-7))}><ChevronLeft size={16}/></button>
+        <label>Fecha <input className="form-control" type="date" min={hoy} max={limite} value={fecha} onChange={e=>{const valor=e.target.value;if(valor&&valor>=hoy&&valor<=limite)setFecha(valor);}}/></label>
         <button type="button" className="btn btn-outline-vet" aria-label="Semana siguiente" disabled={sumarDias(fecha,7)>limite} onClick={()=>setFecha(sumarDias(fecha,7))}><ChevronRight size={16}/></button>
       </div>
       <div className="agenda-week" aria-label="Elige fecha">
