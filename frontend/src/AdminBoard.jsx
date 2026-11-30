@@ -20,10 +20,10 @@ export default function AdminBoard({user,rol,estadoConexion,Ingreso,reintentar,c
   },[uid,rol,estadoConexion,revision]);
   useEffect(()=>{
     if(!uid||rol!=='administrador')return;
-    const revalidar=()=>{if(document.visibilityState==='visible')setRevision(n=>n+1);};
-    window.addEventListener('focus',revalidar);
-    return()=>window.removeEventListener('focus',revalidar);
-  },[uid,rol]);
+    const denegar=()=>setVerificacion({uid,revision,estado:'denegado'});
+    window.addEventListener('vet-admin-denied',denegar);
+    return()=>window.removeEventListener('vet-admin-denied',denegar);
+  },[uid,rol,revision]);
   const estado=verificacion?.uid===uid&&verificacion?.revision===revision?verificacion?.estado:null;
   if(user&&rol==='administrador'&&estadoConexion==='ready'&&estado==='ok')
     return <Administracion key={uid} rol="administrador"/>;
