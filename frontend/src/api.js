@@ -68,6 +68,7 @@ async function solicitudArchivo(path,{method='GET',file}={}){
 export const api = {
   salud: () => request('/salud', {publico: true}),
   yo: () => request('/yo'),
+  adminAcceso: (options={}) => request('/admin/acceso', options),
   listar: (params = {}) => request(`/citas?${new URLSearchParams(params)}`),
   crear: data => request('/citas', {method: 'POST', body: data}),
   editar: (id, data) => request(`/citas/${encodeURIComponent(id)}`, {method: 'PUT', body: data}),
