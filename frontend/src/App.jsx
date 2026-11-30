@@ -1,4 +1,4 @@
-import React,{useCallback,useEffect,useState} from 'react';
+import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,GoogleAuthProvider,signInWithPopup,sendPasswordResetEmail,sendEmailVerification,reload} from 'firebase/auth';
 import {CalendarDays,ChevronLeft,ChevronRight,ClipboardList,Clock3,HeartPulse,LogIn,LogOut,Menu,ShieldCheck,Stethoscope,Trash2,Pencil,RefreshCcw,ChartNoAxesColumn,CheckCircle2,UserRound,LayoutDashboard,ChevronDown,ImagePlus} from 'lucide-react';
 import {auth} from './firebase.js';
@@ -134,7 +134,7 @@ function AuthPanel({setError}){
     'auth/invalid-email':'Ingresa un correo válido.',
     'auth/popup-blocked':'El navegador bloqueó la ventana emergente. Permite ventanas de este sitio.',
     'auth/popup-closed-by-user':'Se cerró la ventana antes de iniciar sesión.',
-    'auth/unauthorized-domain':'Autoriza este dominio en Firebase Authentication → Configuración.',
+    'auth/unauthorized-domain':'El acceso con Google no está disponible en este dominio. Usa correo y contraseña o contacta al administrador.',
     'auth/operation-not-allowed':'Este método de ingreso no está habilitado en Firebase.'
   };
   async function run(task){
@@ -266,6 +266,8 @@ function CitasContenido({user}) {
   const [error,setError] = useState('');
   const [info,setInfo] = useState('');
   const [foto,setFoto] = useState(null);
+  const fotoInput=useRef(null);
+  const cargaActual=useRef(0);
   const [veterinarios,setVeterinarios] = useState([]);
   const [turnos,setTurnos] = useState([]);
   const [cargandoTurnos,setCargandoTurnos] = useState(false);
@@ -294,19 +296,21 @@ function CitasContenido({user}) {
 
   const load = useCallback(async(p=1,f='todas')=>{
     if(!user)return;
+    const carga=++cargaActual.current;
     setBusy(true);
     setError('');
     try {
       const r = await medir('GET /citas',()=>api.listar({
         page:p,periodo:f,perPage:10
       }));
-      setList(r.data);
-      setTotal(r.total);
-      setPage(r.page);
+      if(carga!==cargaActual.current)return;
+      setList(Array.isArray(r?.data)?r.data:[]);
+      setTotal(Number(r?.total)||0);
+      setPage(Number(r?.page)||1);
     } catch(e) {
-      setError(e.message);
+      if(carga===cargaActual.current)setError(e.message);
     } finally {
-      setBusy(false);
+      if(carga===cargaActual.current)setBusy(false);
     }
   },[user,medir]);
 
@@ -317,6 +321,7 @@ function CitasContenido({user}) {
       return;
     }
     load(1,periodo);
+    return()=>{cargaActual.current++;};
   },[user,periodo,load]);
 
   useEffect(()=>{
@@ -349,6 +354,7 @@ function CitasContenido({user}) {
     setEdit(null);
     setTurnos([]);
     setFoto(null);
+    if(fotoInput.current)fotoInput.current.value='';
   }
 
   async function save(e){
@@ -421,6 +427,9 @@ function CitasContenido({user}) {
   }
 
   function editar(c){
+    setFoto(null);
+    if(fotoInput.current)fotoInput.current.value='';
+    setInfo('');
     setEdit(c);
     const datos=citaAFormulario(c);
     setForm({...datos,veterinarioId:c.veterinarioId||''});
@@ -519,7 +528,7 @@ function CitasContenido({user}) {
               </label>
 
               <label className="photo-upload-label">Adjuntar foto de la mascota (opcional)
-                <input className="form-control mt-2" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setFoto(e.target.files?.[0]||null)}/>
+                <input ref={fotoInput} className="form-control mt-2" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setFoto(e.target.files?.[0]||null)}/>
                 <small className="text-muted">JPEG, PNG o WebP · máximo 3 MB. La imagen solo estará disponible para el propietario y el personal autorizado.</small>
               </label>
               {cargandoTurnos&&<p className="small text-muted">Consultando horarios...</p>}
@@ -622,6 +631,7 @@ function Stats({user}){
   async function load(){
     setLoading(true);
     setError('');
+    setData(null);
     try{setData(await api.estadisticas());}
     catch(e){setError(e.message);}
     finally{setLoading(false);}
@@ -633,6 +643,7 @@ function Stats({user}){
       <h1 className="section-heading">Estadísticas de mis citas</h1>
       <p className="text-muted">Indicadores calculados a partir de las reservas de tu cuenta.</p>
     </div>
+    {!user&&error&&<p role="alert" className="alert alert-danger">{error}</p>}
     {!user?<AuthPanel setError={setError}/>:<div className="panel">
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
         <h2 className="h4">Resumen de actividad</h2>
@@ -685,10 +696,10 @@ export default function App(){
     addEventListener('hashchange',onHash);
     return()=>removeEventListener('hashchange',onHash);
   },[]);
-  return <div className="app"><a className="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+  return <div className="app"><a className="skip-link" href="#contenido-principal" onClick={e=>{e.preventDefault();const destino=document.getElementById("contenido-principal");destino?.focus();destino?.scrollIntoView({block:"start"});}}>Saltar al contenido principal</a>
     <Nav page={page} setPage={setPage} user={user} rol={rol}/>
     <div id="contenido-principal" tabIndex="-1" className="page-content">
-    <CrashBoundary key={page} section={page}>
+    <CrashBoundary key={`${page}:${user?.uid||'sin-sesion'}`} section={page}>
     {page==='servicios'?<Services/>:
       page==='productos'?<Catalogo/>:
       page==='citas'?<Citas user={user} estadoConexion={estadoConexion} reintentar={reintentar}/>:
