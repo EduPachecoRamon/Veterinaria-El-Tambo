@@ -1,17 +1,18 @@
 import React, {useEffect,useMemo,useState} from 'react';
-import {ChevronLeft,ChevronRight,Filter,PackageSearch,Phone,Search,ShoppingBag,SlidersHorizontal,RefreshCcw} from 'lucide-react';
+import {ChevronLeft,ChevronRight,Filter,PackageSearch,Phone,Search,ShoppingBag,SlidersHorizontal,RefreshCcw,Dog,Cat,Sparkles,Bone,Package} from 'lucide-react';
 import {api} from './api.js';
 import {clinica} from './data/clinica.js';
 
 const categorias=['Todas','Alimentos','Accesorios','Higiene','Otros'];
-const ilustraciones={Alimentos:'🥣',Accesorios:'🐾',Higiene:'🫧',Otros:'🎾'};
+const ilustraciones={Alimentos:Bone,Accesorios:Dog,Higiene:Sparkles,Otros:Package};
 
 function PresentacionProducto({producto}){
   const [fallo,setFallo]=useState(false);
   const categoria=categorias.includes(producto?.categoria)?producto.categoria:'Otros';
   const url=typeof producto?.imagenUrl==='string'&&/^https:\/\//.test(producto.imagenUrl)?producto.imagenUrl:null;
+  const Icon=ilustraciones[categoria]||Package;
   return <div className={`catalog-art catalog-art-${categoria.toLowerCase()}`}>
-    {url&&!fallo?<img loading="lazy" src={url} alt={`Fotografía ilustrativa de ${producto.nombre||'producto'}`} onError={()=>setFallo(true)}/>:<span className="catalog-art-icon" aria-hidden="true">{ilustraciones[categoria]}</span>}
+    {url&&!fallo?<img loading="lazy" src={url} alt={`Fotografía ilustrativa de ${producto.nombre||'producto'}`} onError={()=>setFallo(true)}/>:<span className="catalog-art-icon" aria-hidden="true"><Icon size={68} strokeWidth={1.35}/></span>}
   </div>;
 }
 
@@ -109,6 +110,6 @@ export default function Catalogo(){
         </div>
       </div>
     </>}
-    <p className="small text-muted mt-4 catalog-notice">Catálogo informativo del proyecto académico. Las imágenes y los precios referenciales no confirman inventario, promociones ni ventas de la clínica. No se realizan pagos por esta plataforma.</p>
+    <p className="small text-muted mt-4 catalog-notice">Catálogo informativo · Precios e imágenes referenciales. Confirma la disponibilidad con la clínica. No se realizan pagos en este portal.</p>
   </main>;
 }
