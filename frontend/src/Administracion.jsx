@@ -5,6 +5,7 @@ import {DIAS,leerIntervalos} from './domain/horarios.js';
 import {formatearFecha} from './domain/citas.js';
 import {leerMetricas} from './domain/metricas.js';
 import FotoPrivada from './FotoPrivada.jsx';
+import {referencias} from './data/referencias.js';
 
 const productoVacio={nombre:'',categoria:'Alimentos',descripcion:'',precio:'',imagenUrl:'',disponible:true,activo:true};
 const veterinarioVacio={nombre:'',especialidad:'Medicina general',activo:true};
@@ -37,6 +38,8 @@ export default function Administracion({rol}){
   const [cargandoAgenda,setCargandoAgenda]=useState(false);
   const [errorAgenda,setErrorAgenda]=useState('');
   const [productoId,setProductoId]=useState(null);
+  const [buscarProducto,setBuscarProducto]=useState('');
+  const [refSeleccion,setRefSeleccion]=useState('');
   const [veterinario,setVeterinario]=useState(veterinarioVacio);
   const [veterinarioId,setVeterinarioId]=useState(null);
   const [dia,setDia]=useState(1);
@@ -169,6 +172,7 @@ export default function Administracion({rol}){
   const otros=Math.max(0,numero(resumen?.citasTotales)-Object.values(estados).reduce((s,n)=>s+numero(n),0));
   if(otros)estados['sin clasificar']=otros;
   const maxEstados=Math.max(1,...Object.values(estados).map(numero));
+  const productosVisibles=productos.filter(p=>[p.nombre,p.categoria,p.descripcion].join(' ').toLowerCase().includes(buscarProducto.trim().toLowerCase()));
   const tabs=[['resumen','Resumen'],['agenda','Agenda diaria'],['productos','Catálogo'],['veterinarios','Profesionales'],['diagnostico','Rendimiento']];
 
   return <main className="container py-5 staff-main">
@@ -183,6 +187,7 @@ export default function Administracion({rol}){
     </header>
     {error&&<div className="alert alert-warning" role="alert">{error}</div>}
     {mensaje&&<div className="alert alert-success" role="status"><CheckCircle2 size={17}/> {mensaje}</div>}
+    <div className="staff-safety-note"><ShieldAlert size={19}/><span>Área privada del personal autorizado. Los productos registrados se gestionan en MongoDB; las referencias públicas no forman parte del inventario.</span></div>
     <nav className="staff-tabs" aria-label="Secciones del panel administrativo">
       {tabs.map(([id,label])=><button key={id} type="button" className={`staff-tab ${seccion===id?'active':''}`} onClick={()=>{setSeccion(id);setError('');if(id==='diagnostico')setMetricas(leerMetricas());}} aria-current={seccion===id?'page':undefined}>{label}</button>)}
     </nav>
@@ -239,6 +244,7 @@ export default function Administracion({rol}){
       <div className="col-lg-5"><section className="panel staff-panel">
         <h2 className="h5">{productoId?'Editar ficha de producto':'Añadir producto'}</h2>
         <p className="text-muted small">Los precios son referenciales hasta que la clínica los confirme.</p>
+        {!productoId&&<div className="admin-reference-picker"><strong>Preparar ficha desde una referencia</strong><p className="small mb-2">Completa una ficha inicialmente oculta y sin disponibilidad confirmada. Revisa los datos antes de guardarla.</p><label className="small">Referencia externa<select aria-label="Referencia para nueva ficha" className="form-select form-select-sm mt-1" value={refSeleccion} onChange={e=>setRefSeleccion(e.target.value)}><option value="">Selecciona un artículo</option>{referencias.map(p=><option value={p.id} key={p.id}>{p.nombre}</option>)}</select></label><button className="btn btn-outline-vet btn-sm mt-2" type="button" disabled={!refSeleccion||ocupado} onClick={()=>{const ref=referencias.find(p=>p.id===refSeleccion);if(!ref)return;setProducto({...productoVacio,nombre:ref.nombre,categoria:['Alimentos','Higiene'].includes(ref.categoria)?ref.categoria:'Accesorios',descripcion:ref.descripcion+' Referencia: '+ref.fuente+'. No confirma inventario.',activo:false,disponible:false});setProductoFoto(null);if(productoFotoInput.current)productoFotoInput.current.value='';setRefSeleccion('');}}>Preparar ficha</button></div>}
         <form onSubmit={guardarProducto} className="d-grid gap-3">
           <label>Nombre<input className="form-control mt-1" required minLength={3} maxLength={100} value={producto.nombre||''} onChange={e=>setProducto(p=>({...p,nombre:e.target.value}))}/></label>
           <label>Categoría<select className="form-select mt-1" value={producto.categoria||'Alimentos'} onChange={e=>setProducto(p=>({...p,categoria:e.target.value}))}>{['Alimentos','Accesorios','Higiene','Otros'].map(c=><option key={c}>{c}</option>)}</select></label>
@@ -259,14 +265,15 @@ export default function Administracion({rol}){
       </section></div>
       <div className="col-lg-7"><section className="panel staff-panel">
         <h2 className="h5">Catálogo registrado <span className="tag ms-2">{productos.length}</span></h2>
-        {productos.length?<div className="staff-product-list">{productos.map(p=><article className="staff-product" key={p.id}>
+        <label className="mb-3 w-100">Buscar en catálogo<input className="form-control mt-1" type="search" placeholder="Nombre o categoría" value={buscarProducto} onChange={e=>setBuscarProducto(e.target.value)}/></label>
+        {productosVisibles.length?<div className="staff-product-list">{productosVisibles.map(p=><article className="staff-product" key={p.id}>
           <div className="staff-product-thumb">{p.imagenUrl?<img src={p.imagenUrl} alt="" onError={e=>{e.currentTarget.style.display='none';}}/>:<Package size={23}/>}</div>
           <div className="staff-product-detail"><strong>{p.nombre}</strong><small className="d-block text-muted">{p.categoria} · {p.precio==null?'Precio por confirmar':`S/ ${Number(p.precio).toFixed(2)}`}</small><span className={p.activo?'text-success small':'text-muted small'}>{p.activo?'Publicado':'Oculto'}</span></div>
           <div className="staff-product-actions">
             <button type="button" className="btn btn-sm btn-outline-vet" disabled={ocupado} onClick={()=>{setProducto({...p,precio:p.precio??'',imagenUrl:p.imagenUrl||''});setProductoId(p.id);setProductoFoto(null);if(productoFotoInput.current)productoFotoInput.current.value='';window.scrollTo({top:0,behavior:'smooth'});}}>Editar</button>
             {p.activo&&<button type="button" className="btn btn-sm btn-outline-danger" disabled={ocupado} onClick={()=>{if(confirm('¿Ocultar este producto del catálogo?'))ejecutar(()=>api.adminEliminarProducto(p.id),'Producto ocultado.');}}>Ocultar</button>}
           </div>
-        </article>)}</div>:<p className="text-muted">Todavía no hay productos en el sistema.</p>}
+        </article>)}</div>:<p className="text-muted">{productos.length?'No hay coincidencias con la búsqueda.':'Todavía no hay productos en el sistema.'}</p>}
       </section></div>
     </div>}
 
