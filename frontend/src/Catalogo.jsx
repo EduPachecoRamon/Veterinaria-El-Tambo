@@ -2,6 +2,8 @@ import React, {useEffect,useMemo,useState} from 'react';
 import {ChevronLeft,ChevronRight,Filter,PackageSearch,Phone,Search,ShoppingBag,SlidersHorizontal,RefreshCcw,Dog,Cat,Sparkles,Bone,Package} from 'lucide-react';
 import {api} from './api.js';
 import {clinica} from './data/clinica.js';
+import {CentroReferencias} from './Explorar.jsx';
+import {referencias} from './data/referencias.js';
 
 const categorias=['Todas','Alimentos','Accesorios','Higiene','Otros'];
 const ilustraciones={Alimentos:Bone,Accesorios:Dog,Higiene:Sparkles,Otros:Package};
@@ -42,7 +44,7 @@ export default function Catalogo(){
         const data=Array.isArray(r?.data)?r.data.filter(x=>x&&typeof x==='object'):[];
         setResultados({data,total:Number(r?.total)||0,lastPage:Math.max(1,Number(r?.lastPage)||1)});
       })
-      .catch(e=>{if(!ctrl.signal.aborted)setError(e.message||'No se pudo consultar el catálogo.');})
+      .catch(e=>{if(!ctrl.signal.aborted){setResultados({data:[],total:0,lastPage:1});setError(e.message||'No se pudo consultar el catálogo.');}})
       .finally(()=>{if(!ctrl.signal.aborted)setCargando(false);});
     return()=>ctrl.abort();
   },[pagina,categoria,filtro,orden,soloDisponibles,reintentos]);
@@ -64,6 +66,8 @@ export default function Catalogo(){
       <div className="catalog-hero-symbol"><ShoppingBag size={56}/></div>
     </div>
 
+    <div className="catalog-discover-banner"><div><span className="section-kicker">NUEVO · GUÍA DE COMPRA INFORMADA</span><h2 className="h5">Explora {referencias.length} referencias de cuidado animal</h2><p className="mb-0">Consulta alternativas y fuentes externas sin confundirlas con el catálogo registrado en el portal.</p></div><button type="button" className="btn btn-vet" onClick={()=>document.getElementById('referencias-productos')?.scrollIntoView({block:'start',behavior:'smooth'})}>Explorar referencias <ChevronRight size={18}/></button></div>
+    <div className="clinic-section-head catalog-local-title"><div><span className="section-kicker">CATÁLOGO DEL PORTAL</span><h2 className="h4">Productos registrados</h2><p className="text-muted mb-0">Gestionados por el personal autorizado. Precios y disponibilidad sujetos a confirmación.</p></div></div>
     <div className="catalog-controls">
       <div className="catalog-search"><Search size={19}/><input className="form-control" type="search" value={busqueda} onChange={e=>{setBusqueda(e.target.value);setPagina(1);}} placeholder="Busca por producto o descripción" aria-label="Buscar productos"/></div>
       <div className="catalog-chips" aria-label="Categorías disponibles">{categorias.map(c=><button key={c} type="button" className={`catalog-chip ${categoria===c?'active':''}`} onClick={()=>actualizarCategoria(c)} aria-pressed={categoria===c}>{c}</button>)}</div>
@@ -111,5 +115,6 @@ export default function Catalogo(){
       </div>
     </>}
     <p className="small text-muted mt-4 catalog-notice">Catálogo informativo · Precios e imágenes referenciales. Confirma la disponibilidad con la clínica. No se realizan pagos en este portal.</p>
+    <CentroReferencias/>
   </main>;
 }
