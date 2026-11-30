@@ -11,7 +11,8 @@ const catalog=readFileSync(new URL('../src/Catalogo.jsx',import.meta.url),'utf8'
 
 test('cuenta y botones destacados son navegables',()=>{
   assert.match(app,/aria-expanded=\{cuenta\}/);
-  assert.match(app,/href="#administracion"/);
+  assert.match(app,/href="#adminboard"/);
+  assert.match(app,/href="#ingresar"/);
   assert.match(app,/href="#citas"/);
   assert.match(app,/href="#agenda"/);
 });
