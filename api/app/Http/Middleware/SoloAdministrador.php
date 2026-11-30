@@ -8,13 +8,16 @@ use Symfony\Component\HttpFoundation\Response;
 
 class SoloAdministrador
 {
+    public static function autorizado(mixed $uid): bool
+    {
+        $ids = array_filter(array_map('trim', explode(',', (string) config('services.clinica.admin_uids', ''))));
+        return is_string($uid) && $uid !== '' && in_array($uid, $ids, true);
+    }
+
     public function handle(Request $request, Closure $next): Response
     {
-        $uid = $request->attributes->get('firebase_uid');
-        $ids = array_filter(array_map('trim', explode(',', (string) config('services.clinica.admin_uids', ''))));
-
-        if (!$uid || !in_array($uid, $ids, true)) {
-            return response()->json(['message' => 'No tienes permisos de administración.'], 403);
+        if (!self::autorizado($request->attributes->get('firebase_uid'))) {
+            return response()->json(['code' => 'ADMIN_FORBIDDEN', 'message' => 'No tienes permisos de administración.'], 403);
         }
 
         return $next($request);

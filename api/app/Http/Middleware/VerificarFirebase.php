@@ -66,7 +66,6 @@ class VerificarFirebase
             }
 
             $request->attributes->set('firebase_uid', $uid);
-            return $next($request);
         } catch (\Throwable $error) {
             Log::warning('No se pudo verificar un token Firebase.', [
                 'tipo' => get_class($error)
@@ -77,6 +76,8 @@ class VerificarFirebase
                 'message' => 'La sesión no pudo ser validada. Inicia sesión nuevamente.'
             ], 401);
         }
+
+        return $next($request);
     }
 
     private function configuracionPendiente(): Response

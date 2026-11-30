@@ -33,7 +33,11 @@ test('catalogo tolera registros incompletos y permite reintento',()=>{
   assert.match(catalog,/setReintentos/);
 });
 test('separacion operativa de la cuenta y panel del personal',()=>{
-  assert.match(app,/Panel del personal/);
+  assert.match(app,/AdminBoard/);
+  assert.match(app,/rol==='administrador'&&<a/);
+  const gate=readFileSync(new URL('../src/AdminBoard.jsx',import.meta.url),'utf8');
+  assert.match(gate,/api\.adminAcceso/);
+  assert.match(gate,/estado==='ok'/);
   assert.match(app,/Mis reservas/);
   assert.match(app,/fotoExistente/);
 });
