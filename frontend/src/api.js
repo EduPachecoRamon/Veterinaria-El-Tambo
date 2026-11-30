@@ -12,6 +12,7 @@ export class ApiError extends Error {
 const BASE = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api').replace(/\/$/, '');
 
 export async function request(path, {method = 'GET', body, signal, publico = false} = {}) {
+  const userAtRequest=auth.currentUser;
   const headers = {Accept: 'application/json'};
   if (!publico) {
     const user = auth.currentUser;
@@ -38,6 +39,7 @@ export async function request(path, {method = 'GET', body, signal, publico = fal
     data = {};
   }
   if (!response.ok) {
+    if(path.startsWith('/admin/')&&[401,403].includes(response.status)&&auth.currentUser===userAtRequest)window.dispatchEvent(new Event('vet-admin-denied'));
     const reason = Object.values(data.errors || {}).flat()[0] || data.message || `Error HTTP ${response.status}`;
     throw new ApiError(reason, response.status, data.code || 'REQUEST_FAILED');
   }
@@ -58,6 +60,7 @@ async function solicitudArchivo(path,{method='GET',file}={}){
   try{response=await fetch(`${BASE}${path}`,{method,headers,body});}
   catch{throw new ApiError('No se pudo conectar con el almacenamiento de fotografías.',0);}
   if(!response.ok){
+    if(path.startsWith('/admin/')&&[401,403].includes(response.status)&&auth.currentUser===user)window.dispatchEvent(new Event('vet-admin-denied'));
     const data=await response.json().catch(()=>({}));
     throw new ApiError(data.message||'No se pudo procesar la fotografía.',response.status);
   }
