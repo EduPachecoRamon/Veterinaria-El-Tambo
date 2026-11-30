@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\DisponibilidadController;
 use App\Http\Controllers\Api\EstadisticaController;
 use App\Http\Controllers\Api\ProductoController;
 use App\Http\Controllers\Api\VeterinarioController;
+use App\Http\Middleware\SoloAdministrador;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -20,8 +21,7 @@ Route::middleware('throttle:60,1')->get('/productos/{id}/foto', [FotoProductoCon
 Route::middleware(['firebase', 'throttle:60,1'])->group(function () {
     Route::get('/yo', function (Request $request) {
         $uid = $request->attributes->get('firebase_uid');
-        $administradores = array_filter(array_map('trim', explode(',', (string) config('services.clinica.admin_uids', ''))));
-        return response()->json(['rol' => in_array($uid, $administradores, true) ? 'administrador' : 'cliente']);
+        return response()->json(['rol' => SoloAdministrador::autorizado($uid) ? 'administrador' : 'cliente'])->header('Cache-Control', 'no-store, private');
     });
     Route::get('/citas', [CitaController::class, 'index']);
     Route::post('/citas', [CitaController::class, 'store']);
@@ -35,6 +35,7 @@ Route::middleware(['firebase', 'throttle:60,1'])->group(function () {
     Route::delete('/citas/{id}/foto', [FotoCitaController::class, 'destroy']);
 
     Route::prefix('admin')->middleware('admin')->group(function () {
+        Route::get('/acceso', fn () => response()->json(['rol' => 'administrador', 'autorizado' => true])->header('Cache-Control', 'no-store, private'));
         Route::get('/resumen', [AdminDashboardController::class, 'resumen']);
         Route::get('/diagnostico', [AdminDiagnosticoController::class, 'index'])->middleware('throttle:10,1');
         Route::get('/agenda', [AdminDashboardController::class, 'agenda']);
