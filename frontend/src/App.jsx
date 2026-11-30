@@ -8,7 +8,7 @@ import Catalogo from './Catalogo.jsx';
 import {BibliotecaCuidado,GuiaProceso} from './Explorar.jsx';
 import {referencias} from './data/referencias.js';
 import {BarChart} from './EstadisticasVisuales.jsx';
-import Administracion from './Administracion.jsx';
+import AdminBoard from './AdminBoard.jsx';
 import Agenda from './Agenda.jsx';
 import CrashBoundary from './CrashBoundary.jsx';
 import FotoPrivada from './FotoPrivada.jsx';
@@ -40,18 +40,19 @@ function Nav({page,setPage,user,rol}){
           <div className="navbar-nav ms-auto align-items-lg-center gap-lg-1">
             {links.map(([id,label])=><a key={id} href={`#${id}`} className={`nav-link ${page===id?'active':''}`} aria-current={page===id?'page':undefined} onClick={()=>elegir(id)}>{label}</a>)}
             {user&&<a href="#agenda" onClick={()=>elegir('agenda')} className={`nav-link ${page==='agenda'?'active':''}`}>Horarios</a>}
-            {rol==='administrador'&&<a className="btn btn-admin-access btn-sm ms-lg-2" href="#administracion" onClick={()=>elegir('administracion')}><LayoutDashboard size={16}/> Personal</a>}
+            {rol==='administrador'&&<a className="btn btn-admin-access btn-sm ms-lg-2" href="#adminboard" onClick={()=>elegir('adminboard')}><LayoutDashboard size={16}/> AdminBoard</a>}
+            {!user&&<a className="btn btn-outline-vet btn-sm ms-lg-2" href="#ingresar" onClick={()=>elegir('ingresar')}><LogIn size={16}/> Iniciar sesión</a>}
             <a href="#citas" onClick={()=>elegir('citas')} className="btn btn-vet btn-sm ms-lg-2"><CalendarDays size={16}/>{user?'Mis citas':'Reservar'}</a>
             {user&&<div className="account-menu" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setCuenta(false);}}>
               <button type="button" className="account-trigger" aria-haspopup="true" aria-expanded={cuenta} onClick={()=>setCuenta(v=>!v)} aria-label="Opciones de mi cuenta">
                 <span className="account-avatar"><UserRound size={18}/></span><span className="account-label">Cuenta</span><ChevronDown size={14}/>
               </button>
               {cuenta&&<div className="account-dropdown" role="menu">
-                <div className="account-identity" title={user.email||''}><small>{rol==='administrador'?'Acceso de personal autorizado':'Sesión activa'}</small><strong>{user.email||'Usuario autenticado'}</strong></div>
+                <div className="account-identity" title={user.email||''}><small>{rol==='administrador'?'Administrador · autorizado':rol==='cliente'?'Cliente · cuenta personal':'Verificando permisos'}</small><strong>{user.email||'Usuario autenticado'}</strong></div>
                 <a role="menuitem" href="#citas" onClick={()=>elegir('citas')}><ClipboardList size={16}/> Mis reservas</a>
                 <a role="menuitem" href="#agenda" onClick={()=>elegir('agenda')}><Clock3 size={16}/> Consultar horarios</a>
                 <a role="menuitem" href="#estadisticas" onClick={()=>elegir('estadisticas')}><ChartNoAxesColumn size={16}/> Mi actividad</a>
-                {rol==='administrador'&&<a role="menuitem" href="#administracion" onClick={()=>elegir('administracion')}><LayoutDashboard size={16}/> Panel del personal</a>}
+                {rol==='administrador'&&<a role="menuitem" href="#adminboard" onClick={()=>elegir('adminboard')}><LayoutDashboard size={16}/> AdminBoard</a>}
                 <button type="button" role="menuitem" className="account-logout" onClick={()=>{setCuenta(false);signOut(auth);}}><LogOut size={16}/> Cerrar sesión</button>
               </div>}
             </div>}
@@ -68,7 +69,7 @@ function Footer(){
         <div className="d-flex align-items-center gap-3 mb-3"><img className="footer-logo rounded-circle" src={`${import.meta.env.BASE_URL}img/logocool.jpg`} alt=""/><div><strong>Vet El Tambo</strong><small>Cuidado veterinario</small></div></div>
         <p>Un espacio digital para organizar el cuidado de tus mascotas y consultar información veterinaria.</p>
       </div>
-      <nav aria-label="Enlaces del pie"><h2>Explora el portal</h2><a href="#inicio">Inicio</a><a href="#servicios">Servicios</a><a href="#productos">Catálogo</a><a href="#citas">Mis citas</a><a href="#agenda">Horarios</a></nav>
+      <nav aria-label="Enlaces del pie"><h2>Explora el portal</h2><a href="#inicio">Inicio</a><a href="#servicios">Servicios</a><a href="#productos">Catálogo</a><a href="#citas">Mis citas</a><a href="#agenda">Horarios</a><a href="#adminboard"><ShieldCheck size={15}/> Acceso del personal</a></nav>
       <div><h2><MapPin size={17}/> Ubicación</h2><p>{clinica.direccion}</p><a href={clinica.maps} target="_blank" rel="noopener noreferrer">Cómo llegar <ArrowUpRight size={14}/></a><small>Referencia de directorios públicos.</small></div>
       <div><h2><Phone size={17}/> Contacto</h2><a href={`tel:${clinica.telefono}`}>{clinica.telefonoVisible}</a><a href={clinica.facebook} target="_blank" rel="noopener noreferrer">Facebook <ArrowUpRight size={14}/></a><a href="#contacto">Información de atención</a><small>Confirma los datos con la clínica.</small></div>
     </div>
@@ -143,7 +144,7 @@ function PreguntasFrecuentes(){
   </section>;
 }
 function Contact(){return <main className="container py-5"><div className="text-center mb-4"><span className="section-kicker">CONTACTO</span><h1 className="section-heading">Estamos para ayudarte</h1><p className="text-muted">Contacto publicado en directorios; confirmar directamente con la clínica antes de usarlo comercialmente.</p></div><div className="row g-4"><div className="col-md-7"><div className="panel h-100"><h2 className="h4">¿Necesitas atención?</h2><p>Conoce las opciones de atención y encuentra los datos de contacto de la clínica. Puedes explorar la agenda digital desde tu cuenta.</p><address className="mb-3">{clinica.direccion}</address><div className="d-flex gap-2 flex-wrap"><a className="btn btn-vet" href={`tel:${clinica.telefono}`}>Llamar {clinica.telefonoVisible}</a><a className="btn btn-outline-vet" href={clinica.facebook} target="_blank" rel="noopener noreferrer">Facebook</a><a className="btn btn-outline-secondary" href={clinica.maps} target="_blank" rel="noopener noreferrer">Cómo llegar</a></div><p className="small text-muted mt-3 mb-0">Datos provenientes de directorios públicos. Este portal es una demostración universitaria y no constituye el canal oficial de reservas ni ventas de la clínica.</p></div></div><div className="col-md-5"><img src={`${import.meta.env.BASE_URL}img/perroAD.jpg`} className="img-fluid rounded-4 shadow-sm" alt="Perro en atención veterinaria"/></div></div><div className="clinic-inline-cta mt-4"><div><h2 className="h5">Planifica tu atención</h2><p className="mb-0">Verifica los datos de contacto directamente con la clínica.</p></div><a href={clinica.maps} target="_blank" rel="noopener noreferrer" className="btn btn-vet"><MapPin size={18}/> Consultar ubicación</a></div><PreguntasFrecuentes/><BibliotecaCuidado/></main>}
-function AuthPanel({setError}){
+function AuthPanel({setError,admin=false}){
   const [mail,setMail]=useState('');
   const [pass,setPass]=useState('');
   const [busy,setBusy]=useState(false);
@@ -168,7 +169,7 @@ function AuthPanel({setError}){
   }
   function submit(register){
     return run(async()=>{
-      if(register){
+      if(register&&!admin){
         const result=await createUserWithEmailAndPassword(auth,mail.trim(),pass);
         try{
           await sendEmailVerification(result.user);
@@ -197,8 +198,8 @@ function AuthPanel({setError}){
     });
   }
   return <div className="panel mx-auto auth-panel">
-    <h2 className="h4">Accede a tus citas</h2>
-    <p className="text-muted">Accede de forma segura a tu historial personal de reservas.</p>
+    <h2 className="h4">{admin?'Ingreso del personal':'Accede a tu cuenta'}</h2>
+    <p className="text-muted">{admin?'Inicia sesión con una cuenta previamente autorizada por el servidor. No se crean administradores desde este formulario.':'Accede de forma segura a tu historial personal de reservas.'}</p>
     {notice&&<p className="alert alert-info" role="status">{notice}</p>}
     <form onSubmit={e=>{e.preventDefault();submit(false)}}>
       <label className="form-label" htmlFor="email">Correo electrónico</label>
@@ -207,7 +208,7 @@ function AuthPanel({setError}){
       <input id="clave" className="form-control mb-3" type="password" autoComplete="current-password" minLength="6" required value={pass} onChange={e=>setPass(e.target.value)}/>
       <div className="d-flex gap-2 flex-wrap">
         <button disabled={busy} className="btn btn-vet" type="submit"><LogIn size={17}/> Entrar</button>
-        <button disabled={busy} type="button" onClick={()=>submit(true)} className="btn btn-outline-vet">Crear cuenta</button>
+        {!admin&&<button disabled={busy} type="button" onClick={()=>submit(true)} className="btn btn-outline-vet">Crear cuenta</button>}
       </div>
     </form>
     <button className="btn btn-link px-0 mt-2" type="button" disabled={busy} onClick={recover}>¿Olvidaste tu contraseña?</button>
@@ -261,9 +262,15 @@ function EstadoConexion({user,estado,reintentar}) {
   </main>;
 }
 
-function PanelIngreso(){
+function PanelIngreso({admin=false}){
   const [error,setError]=useState('');
-  return <>{error&&<p className="alert alert-danger" role="alert">{error}</p>}<AuthPanel setError={setError}/></>;
+  return <>{error&&<p className="alert alert-danger" role="alert">{error}</p>}<AuthPanel setError={setError} admin={admin}/></>;
+}
+
+function IngresoCuenta({user,rol,estadoConexion,reintentar}){
+  if(user===undefined||user&&estadoConexion!=='ready')return <EstadoConexion user={user} estado={estadoConexion} reintentar={reintentar}/>;
+  if(user)return <main className="container py-5"><section className="panel admin-gateway-card text-center"><ShieldCheck size={32}/><h1 className="h3 mt-3">Sesión iniciada</h1><p>Tipo de cuenta: <strong>{rol==='administrador'?'Administrador':'Cliente'}</strong></p><div className="d-flex gap-2 flex-wrap justify-content-center"><a className="btn btn-vet" href="#citas">Mis citas</a>{rol==='administrador'&&<a className="btn btn-admin-access" href="#adminboard">Abrir AdminBoard</a>}<button className="btn btn-outline-secondary" onClick={()=>signOut(auth)}>Cerrar sesión</button></div></section></main>;
+  return <main className="container py-5"><header className="text-center mb-4"><span className="section-kicker">CUENTA PERSONAL</span><h1 className="section-heading">Iniciar sesión</h1><p className="text-muted">Gestiona tus reservas y consulta tu actividad.</p></header><PanelIngreso/><div className="text-center mt-3"><a href="#adminboard">Acceso del personal · AdminBoard</a></div></main>;
 }
 
 function Citas({user,estadoConexion,reintentar}) {
@@ -696,22 +703,17 @@ export default function App(){
   const [page,setPage]=useState(location.hash.slice(1)||'inicio');
   const [user,setUser]=useState(undefined);
   useEffect(()=>{window.scrollTo({top:0,behavior:"instant"});},[page]);
-  const [rol,setRol]=useState(null);
-  const [estadoConexion,setEstadoConexion]=useState('checking');
+  const [acceso,setAcceso]=useState(null);
   const [intentos,setIntentos]=useState(0);
-  useEffect(()=>onAuthStateChanged(auth,setUser,()=>setUser(null)),[]);
+  const rol=acceso?.user===user&&acceso?.intentos===intentos?acceso.rol:null;
+  const estadoConexion=user===undefined?'checking':!user?'signedout':acceso?.user===user&&acceso?.intentos===intentos?acceso.estado:'checking';
+  useEffect(()=>onAuthStateChanged(auth,u=>{setAcceso(null);setUser(u);},()=>{setAcceso(null);setUser(null);}),[]);
   useEffect(()=>{
     let activo=true;
-    setRol(null);
-    if(user===undefined) {
-      setEstadoConexion('checking');
-    } else if(!user) {
-      setEstadoConexion('signedout');
-    } else {
-      setEstadoConexion('checking');
+    if(user){
       api.yo()
-        .then(r=>{if(activo){setRol(r.rol);setEstadoConexion('ready');}})
-        .catch(e=>{if(activo)setEstadoConexion(clasificarConexion(e));});
+        .then(r=>{if(activo)setAcceso({user,intentos,rol:r?.rol==='administrador'?'administrador':r?.rol==='cliente'?'cliente':null,estado:['administrador','cliente'].includes(r?.rol)?'ready':'unavailable'});})
+        .catch(e=>{if(activo)setAcceso({user,intentos,rol:null,estado:clasificarConexion(e)});});
     }
     return()=>{activo=false;};
   },[user,intentos]);
@@ -731,7 +733,8 @@ export default function App(){
       page==='agenda'?user&&estadoConexion!=='ready'?<EstadoConexion user={user} estado={estadoConexion} reintentar={reintentar}/>:user?<Agenda/>:<Citas user={user} estadoConexion={estadoConexion} reintentar={reintentar}/>:
       page==='contacto'?<Contact/>:
       page==='estadisticas'?<EstadisticasConAcceso user={user} estadoConexion={estadoConexion} reintentar={reintentar}/>:
-      page==='administracion'?user&&estadoConexion!=='ready'?<EstadoConexion user={user} estado={estadoConexion} reintentar={reintentar}/>:<Administracion rol={rol}/>:
+      page==='ingresar'?<IngresoCuenta user={user} rol={rol} estadoConexion={estadoConexion} reintentar={reintentar}/>:
+      ['administracion','adminboard'].includes(page)?<AdminBoard user={user} rol={rol} estadoConexion={estadoConexion} Ingreso={PanelIngreso} reintentar={reintentar} cerrarSesion={()=>signOut(auth)}/>:
       <Home setPage={setPage}/>}
     </CrashBoundary>
     </div>
