@@ -712,7 +712,7 @@ export default function App(){
     let activo=true;
     if(user){
       api.yo()
-        .then(r=>{if(activo)setAcceso({user,intentos,rol:r?.rol==='administrador'?'administrador':r?.rol==='cliente'?'cliente':null,estado:['administrador','cliente'].includes(r?.rol)?'ready':'unavailable'});})
+        .then(r=>{if(activo)setAcceso({user,intentos,rol:r?.rol==='administrador'?'administrador':r?.rol==='cliente'?'cliente':null,estado:['administrador','cliente'].includes(r?.rol)?'ready':'offline'});})
         .catch(e=>{if(activo)setAcceso({user,intentos,rol:null,estado:clasificarConexion(e)});});
     }
     return()=>{activo=false;};
