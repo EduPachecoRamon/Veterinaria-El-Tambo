@@ -38,10 +38,18 @@ for(const screen of ['productos','administracion','agenda']){
   let interaction='';
   try{
    if(screen==='productos'){
-    await page.getByRole('button',{name:'Alimentos',exact:true}).click();
+    await page.getByLabel('Categorías disponibles').getByRole('button',{name:'Alimentos',exact:true}).click();
     await page.getByRole('searchbox',{name:'Buscar productos'}).fill('cepillo');
     await page.waitForTimeout(410);
-    interaction='filtrado de catálogo';
+    const refs=page.getByRole('region',{name:'Guía ampliada de productos'});
+    await refs.getByRole('button',{name:'Página siguiente de referencias'}).click();
+    if(!(await refs.getByRole('status').innerText()).includes('Página 2'))throw new Error('La paginación de referencias no avanzó');
+    await refs.getByLabel('Categoría de referencia').getByRole('button',{name:'Alimentos',exact:true}).click();
+    await refs.getByRole('searchbox',{name:'Buscar referencias externas'}).fill('Royal Canin');
+    if(await refs.locator('.reference-card').count()<1)throw new Error('No se encontraron referencias Royal Canin');
+    await refs.getByRole('button',{name:'Restablecer'}).click();
+    if(!(await refs.getByRole('status').innerText()).includes('42 referencias'))throw new Error('No se restauró la guía completa');
+    interaction='filtrado de catálogo y filtros, paginación y restauración de referencias externas';
    }else if(screen==='administracion'){
     for(const tab of ['Agenda diaria','Catálogo','Profesionales','Rendimiento','Resumen']){
      await page.getByRole('button',{name:tab,exact:true}).click();
