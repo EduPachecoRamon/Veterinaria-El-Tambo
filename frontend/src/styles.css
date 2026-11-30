@@ -383,3 +383,76 @@ h1,h2,h3,h4,.section-heading,.navbar-brand,.stats-number{font-family:'Outfit','D
 @media(min-width:1200px){.booking-hero-v2{grid-template-columns:minmax(0,1fr) 126px 230px;gap:22px}.booking-hero-pets{display:flex;align-items:center;justify-content:center;position:relative;color:#adf8e645;transform:rotate(-13deg)}.booking-hero-pets svg+svg{position:absolute;bottom:-38px;right:2px;color:#d6fff46b}}
 @media(max-width:991px){.clinic-home .clinic-hero{grid-template-columns:1fr;gap:20px}.clinic-hero-visual .hero-photo{height:270px}.clinic-quick-grid{grid-template-columns:1fr}.clinic-footer-layout{grid-template-columns:repeat(2,minmax(0,1fr))}.clinic-footer-layout>div:not(:first-child),.clinic-footer-layout>nav{padding-left:0;border:0}.clinic-section-head{align-items:flex-start;flex-direction:column}.clinic-trust{grid-template-columns:1fr 1.2fr}}
 @media(max-width:575px){.clinic-home .clinic-hero{padding:24px 20px;border-radius:22px}.clinic-hero-copy .btn{font-size:.9rem;padding:10px 14px}.clinic-hero-visual .hero-photo{height:205px;min-height:0}.clinic-hero-stamp{left:7px;right:7px;padding:11px}.clinic-trust{grid-template-columns:1fr}.clinic-trust-photo{min-height:0}.clinic-trust-photo img{height:210px}.clinic-contact-band{align-items:flex-start;flex-direction:column}.clinic-footer-layout{grid-template-columns:1fr;gap:18px}.clinic-footer-layout>div:not(:first-child),.clinic-footer-layout>nav{border-top:1px solid #ffffff25;padding-top:18px}.brand-lockup>small{font-size:.63rem}.booking-panel .appointment{padding:12px!important}}
+
+/* Bomba de la finalidad: contenido y recorridos de atención. */
+.clinic-discovery{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.38fr);align-items:center;gap:24px;padding:clamp(24px,4vw,40px);border:1px solid #cfe5ea;border-radius:24px;background:linear-gradient(110deg,#fff,#e8f8f4);box-shadow:0 12px 30px #124e5e0a}
+.clinic-discovery p{max-width:48ch;color:#4b6573}
+.clinic-discovery-art{position:relative;min-height:150px;display:grid;place-content:center;justify-items:center;gap:9px;color:#0e827e;background:radial-gradient(circle,#bcece3 0%,#d8f3ef 55%,transparent 72%)}
+.clinic-discovery-art svg:nth-child(2){position:absolute;top:18px;right:18%;transform:rotate(15deg);color:#20999a}
+.clinic-discovery-art span{font-weight:800;font-family:'Outfit',sans-serif;color:#164e63}
+.clinic-library{padding-top:32px;padding-bottom:32px}
+main.container>.clinic-library{padding-left:0;padding-right:0}
+.library-heading-icon{color:#0f827e;flex-shrink:0}
+.clinic-resource{padding:22px;border:1px solid #dce9ed;border-radius:20px;background:#fff;box-shadow:0 9px 24px #1237450b;display:flex;flex-direction:column;gap:12px}
+.clinic-resource h3{font-weight:800;color:#143a4d;margin:0}
+.clinic-resource p{color:#526976;font-size:.92rem;line-height:1.6;margin:0}
+.resource-source{width:fit-content;display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:6px 9px;background:#e3f6f2;color:#096c68;font-size:.75rem;font-weight:700}
+.clinic-resource a{display:inline-flex;align-items:center;gap:6px;margin-top:auto;color:#087780;font-weight:700;font-size:.9rem;text-decoration:none}
+.clinic-resource a:hover{text-decoration:underline}
+.clinic-inline-cta{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:20px;border:1px solid #d8e9ed;border-radius:17px;background:#f2faf9}
+.clinic-inline-cta h2,.clinic-inline-cta h3{color:#174657;font-weight:800;margin:0 0 6px}
+.clinic-inline-cta p{color:#526975}
+.clinic-inline-cta .btn{flex-shrink:0}
+.clinic-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 24px}
+.clinic-flow article{display:flex;gap:12px;align-items:center;min-width:0;border:1px solid #dce8ed;background:#fff;border-radius:17px;padding:14px 16px}
+.flow-icon{flex:0 0 42px;width:42px;height:42px;background:#e3f6f2;color:#087c75;border-radius:12px;display:grid;place-items:center}
+.clinic-flow article div{min-width:0}
+.clinic-flow small{display:block;color:#527381;font-size:.68rem;letter-spacing:.06em;font-weight:700}
+.clinic-flow strong{display:block;color:#12394c;font:700 1rem 'Outfit',sans-serif}
+.clinic-flow p{margin:2px 0 0;font-size:.8rem;color:#5a6f7a}
+.catalog-discover-banner{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 24px;padding:20px 24px;border:1px solid #cae7e6;border-radius:18px;background:linear-gradient(120deg,#f3fcfa,#e8f4fc)}
+.catalog-discover-banner h2{color:#174657;font-weight:800;margin:6px 0}
+.catalog-discover-banner p{color:#4d6775;font-size:.9rem}
+.catalog-discover-banner .btn{flex-shrink:0}
+.catalog-local-title{margin:22px 0 12px}
+.catalog-local-title h2{margin:7px 0 3px;font-weight:800}
+.clinic-reference-section{margin-top:38px;padding-top:30px;border-top:2px solid #dbe9eb;scroll-margin-top:100px}
+.reference-header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:16px}
+.reference-header h2{color:#103e50;font:800 clamp(1.6rem,3vw,2.2rem) 'Outfit',sans-serif;margin:8px 0}
+.reference-header p{color:#536d7b;max-width:65ch;margin:0}
+.reference-count{flex-shrink:0;display:flex;align-items:center;gap:10px;padding:12px 18px;border:1px solid #cde6e6;border-radius:17px;background:#e9f7f4;color:#146c68}
+.reference-count strong{font:800 2.4rem 'Outfit',sans-serif}
+.reference-count span{font-size:.8rem;max-width:85px;font-weight:700}
+.reference-notice{display:flex;gap:10px;align-items:flex-start;background:#edf6fa;border:1px solid #d5e8f0;border-radius:13px;padding:13px 15px;color:#355b6b;font-size:.83rem;line-height:1.55}
+.reference-notice svg{flex-shrink:0;color:#0e7490;margin-top:3px}
+.reference-controls{padding:18px;border:1px solid #dce9ed;border-radius:17px;background:#fff;display:grid;gap:15px}
+.reference-options{display:flex;align-items:end;flex-wrap:wrap;gap:12px}
+.reference-options label{font-size:.82rem;min-width:135px;color:#425e6d}
+.reference-options label select{margin-top:4px}
+.reference-results{margin:18px 0;color:#526c79;font-size:.88rem;font-weight:700}
+.reference-card{display:flex;flex-direction:column;border:1px solid #dce9ed;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 8px 24px #0d435308}
+.reference-art{height:132px;display:flex;align-items:center;justify-content:center;gap:14px;color:#126b72;background:radial-gradient(circle at 30% 25%,#fff9,transparent 62%),linear-gradient(125deg,#dcefea,#edf9f7);position:relative;overflow:hidden}
+.reference-art:before,.reference-art:after{content:"";position:absolute;width:116px;height:116px;border:1px solid currentColor;opacity:.09;border-radius:50%;right:-30px;bottom:-46px}
+.reference-art:after{width:170px;height:170px;right:-58px;bottom:-68px}
+.reference-art svg{filter:drop-shadow(0 4px 10px #fff8)}
+.reference-art span{font:700 .77rem 'DM Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.art-food{background:linear-gradient(120deg,#fff4d9,#f6ecd0);color:#94652d}
+.art-leash,.art-carrier{background:linear-gradient(120deg,#e1edf9,#f2f5fa);color:#315d90}
+.art-toy{background:linear-gradient(120deg,#f2e7fa,#f5eff9);color:#815aa6}
+.art-bed{background:linear-gradient(120deg,#fae9e1,#fff4ee);color:#a05f4c}
+.art-groom,.art-litter{background:linear-gradient(120deg,#dff4f2,#edf9f8);color:#0f827e}
+.art-bowl{background:linear-gradient(120deg,#e5eef0,#f3f7f8);color:#506e7b}
+.reference-body{flex:1;display:flex;flex-direction:column;gap:10px;padding:18px}
+.reference-meta{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.reference-label{font-size:.7rem;color:#617580;font-weight:700}
+.reference-body h3{font-weight:800;line-height:1.3;margin:0;color:#173d50}
+.reference-body p{font-size:.86rem;color:#576e7a;margin:0;line-height:1.55}
+.reference-source{margin-top:auto;color:#526d79;font-size:.78rem;font-weight:700;padding-top:8px;border-top:1px solid #e7eff1}
+.reference-pagination{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:20px;font-size:.85rem;color:#566c78}
+.staff-safety-note{display:flex;gap:10px;align-items:center;padding:13px 16px;margin-bottom:15px;border:1px solid #d9e9ed;border-radius:13px;background:#f5fafb;color:#496571;font-size:.83rem}
+.staff-safety-note svg{flex-shrink:0;color:#0c7977}
+.admin-reference-picker{padding:14px;border:1px solid #cde7e5;border-radius:12px;background:#f0faf7;margin:12px 0 18px;color:#205b61}
+.admin-reference-picker p{color:#4d6c75;margin:7px 0}
+.agenda-result-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 14px;flex-wrap:wrap}
+.agenda-empty .btn{margin-top:8px}
+@media(max-width:767px){.clinic-discovery{grid-template-columns:1fr}.clinic-discovery-art{min-height:118px}.clinic-flow{grid-template-columns:1fr}.catalog-discover-banner,.reference-header,.clinic-inline-cta{flex-direction:column;align-items:flex-start}.reference-count{align-self:flex-start}.reference-controls{padding:13px}.reference-options label{min-width:0;flex:1}.reference-art{height:115px}.clinic-resource{padding:18px}}
